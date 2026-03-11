@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FreightClock – Transit Estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:     #0d0f0e;
+      --paper:   #f0ece3;
+      --steel:   #2a3540;
+      --rust:    #c84b2f;
+      --amber:   #e8a020;
+      --mist:    #8a9ba8;
+      --white:   #fafaf8;
+      --mono:    'Share Tech Mono', monospace;
+      --body:    'Barlow', sans-serif;
+      --display: 'Barlow Condensed', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      min-height: 100vh;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,0,0,0.04) 39px, rgba(0,0,0,0.04) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,0,0,0.02) 39px, rgba(0,0,0,0.02) 40px);
+    }
+
+    /* ── TOP HEADER BAR ── */
+    .header {
+      background: var(--steel);
+      color: var(--white);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      border-bottom: 3px solid var(--rust);
+    }
+    .logo {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .logo span { color: var(--rust); }
+    .header-meta {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--mist);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .page-title {
+      font-family: var(--display);
+      font-size: 3.2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      line-height: 0.95;
+      margin-bottom: 0.4rem;
+    }
+    .page-title em {
+      font-style: normal;
+      color: var(--rust);
+    }
+    .page-subtitle {
+      font-size: 0.95rem;
+      color: #555;
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      padding-left: 3px;
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0px var(--ink);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-label {
+      font-family: var(--display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--mist);
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── TYPE SELECTOR ── */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .type-option { display: none; }
+    .type-label {
+      display: block;
+      border: 2px solid #ccc;
+      padding: 0.9rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--paper);
+    }
+    .type-label .type-name {
+      font-family: var(--display);
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      display: block;
+    }
+    .type-label .type-desc {
+      font-size: 0.72rem;
+      color: #666;
+      font-family: var(--mono);
+    }
+    .type-option:checked + .type-label {
+      border-color: var(--rust);
+      background: var(--rust);
+      color: var(--white);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .type-option:checked + .type-label .type-desc { color: rgba(255,255,255,0.7); }
+
+    /* ── DATE FIELDS ── */
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 1.5rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #444;
+    }
+    .field label .tag {
+      font-size: 0.6rem;
+      background: var(--amber);
+      color: var(--ink);
+      padding: 1px 4px;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+    .field label .opt-tag {
+      font-size: 0.6rem;
+      background: #ddd;
+      color: #666;
+      padding: 1px 4px;
+      margin-left: 4px;
+    }
+    .field input[type="date"] {
+      border: 2px solid #ccc;
+      background: var(--paper);
+      padding: 0.6rem 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .field input[type="date"]:focus {
+      border-color: var(--steel);
+      background: var(--white);
+    }
+
+    /* Conditional sections */
+    .conditional-section {
+      display: none;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px dashed #ccc;
+    }
+    .conditional-section.active { display: block; }
+
+    /* ── SUBMIT ── */
+    .submit-row {
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .btn-submit {
+      background: var(--rust);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.75rem 2.5rem;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .btn-submit:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .btn-submit:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .submit-note {
+      font-size: 0.78rem;
+      color: #888;
+      font-style: italic;
+    }
+
+    /* ── FLOW DIAGRAM ── */
+    .flow-box {
+      background: var(--steel);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0px var(--ink);
+      padding: 1.5rem;
+    }
+    .flow-box h3 {
+      font-family: var(--display);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--mist);
+      margin-bottom: 1rem;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .flow-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+    }
+    .flow-type {
+      color: var(--amber);
+      font-weight: bold;
+      margin-right: 0.5rem;
+    }
+    .flow-step {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 3px 8px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      white-space: nowrap;
+    }
+    .flow-arrow {
+      color: var(--rust);
+      padding: 0 4px;
+      font-size: 0.8rem;
+    }
+    .flow-step.delivery {
+      background: var(--rust);
+      border-color: var(--rust);
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .fields-grid { grid-template-columns: 1fr; }
+      .type-grid { grid-template-columns: 1fr; }
+      .page-title { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">Freight<span>Clock</span></div>
+    <div class="header-meta">
+      IMPORT TRANSIT ESTIMATOR<br>
+      OPERATIONS TOOL v1.0
+    </div>
+  </div>
+
+  <div class="container">
+
+    <h1 class="page-title">Estimate<br><em>Delivery</em><br>Timeline</h1>
+    <p class="page-subtitle">Enter shipment milestones to calculate remaining transit time and estimated delivery date.</p>
+
+    <form action="/results" method="POST">
+
+      <!-- ── SHIPMENT TYPE ── -->
+      <div class="form-card">
+        <div class="section-label">Step 1 — Shipment Classification</div>
+
+        <div class="type-grid">
+          <div>
+            <input type="radio" name="shipment_type" id="type_fcl" value="FCL" class="type-option" checked>
+            <label for="type_fcl" class="type-label">
+              <span class="type-name">FCL</span>
+              <span class="type-desc">Full Container</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" name="shipment_type" id="type_lcl" value="LCL" class="type-option">
+            <label for="type_lcl" class="type-label">
+              <span class="type-name">LCL</span>
+              <span class="type-desc">Less than Container</span>
+            </label>
+          </div>
+          <div>
+            <!-- Rail is a special inland mode, stored separately -->
+            <input type="radio" name="inland_mode_display" id="type_rail" value="Rail" class="type-option">
+            <label for="type_rail" class="type-label">
+              <span class="type-name">RAIL</span>
+              <span class="type-desc">Intermodal Rail</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Hidden inland mode field, synced by JS -->
+        <input type="hidden" name="inland_mode" id="inland_mode_hidden" value="Truck">
+
+      </div>
+
+      <!-- ── OCEAN MILESTONES ── -->
+      <div class="form-card">
+        <div class="section-label">Step 2 — Ocean Milestones</div>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="vessel_eta">Vessel ETA <span class="opt-tag">optional</span></label>
+            <input type="date" id="vessel_eta" name="vessel_eta">
+          </div>
+          <div class="field">
+            <label for="vessel_ata">Vessel ATA <span class="opt-tag">optional</span></label>
+            <input type="date" id="vessel_ata" name="vessel_ata">
+          </div>
+          <div class="field">
+            <label for="discharge_date">Container Discharge Date <span class="opt-tag">optional</span></label>
+            <input type="date" id="discharge_date" name="discharge_date">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LCL MILESTONES (conditional) ── -->
+      <div class="form-card" id="lcl-section" style="display:none;">
+        <div class="section-label">Step 3 — LCL Inland Milestones</div>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="cfs_available">CFS Available Date <span class="opt-tag">optional</span></label>
+            <input type="date" id="cfs_available" name="cfs_available">
+          </div>
+          <div class="field">
+            <label for="ltl_pickup">LTL Pickup Date <span class="opt-tag">optional</span></label>
+            <input type="date" id="ltl_pickup" name="ltl_pickup">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RAIL MILESTONES (conditional) ── -->
+      <div class="form-card" id="rail-section" style="display:none;">
+        <div class="section-label">Step 3 — Rail Milestones</div>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="rail_departure">Rail Departure Date <span class="opt-tag">optional</span></label>
+            <input type="date" id="rail_departure" name="rail_departure">
+          </div>
+          <div class="field">
+            <label for="rail_arrival">Rail Arrival Date <span class="opt-tag">optional</span></label>
+            <input type="date" id="rail_arrival" name="rail_arrival">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUBMIT ── -->
+      <div class="submit-row">
+        <button type="submit" class="btn-submit">Calculate →</button>
+        <p class="submit-note">Missing dates will be estimated using standard lead times.</p>
+      </div>
+
+    </form>
+
+    <!-- ── FLOW REFERENCE ── -->
+    <div class="flow-box" style="margin-top: 3rem;">
+      <h3>Shipment Flow Reference</h3>
+      <div class="flow-row">
+        <span class="flow-type">FCL</span>
+        <span class="flow-step">Vessel ETA</span><span class="flow-arrow">›</span>
+        <span class="flow-step">ATA</span><span class="flow-arrow">›</span>
+        <span class="flow-step">Discharge</span><span class="flow-arrow">›</span>
+        <span class="flow-step delivery">Truck Delivery</span>
+      </div>
+      <div class="flow-row">
+        <span class="flow-type">LCL</span>
+        <span class="flow-step">Vessel ETA</span><span class="flow-arrow">›</span>
+        <span class="flow-step">ATA</span><span class="flow-arrow">›</span>
+        <span class="flow-step">Discharge</span><span class="flow-arrow">›</span>
+        <span class="flow-step">CFS Avail</span><span class="flow-arrow">›</span>
+        <span class="flow-step">LTL Pickup</span><span class="flow-arrow">›</span>
+        <span class="flow-step delivery">Delivery</span>
+      </div>
+      <div class="flow-row">
+        <span class="flow-type">RAIL</span>
+        <span class="flow-step">Vessel ETA</span><span class="flow-arrow">›</span>
+        <span class="flow-step">ATA</span><span class="flow-arrow">›</span>
+        <span class="flow-step">Discharge</span><span class="flow-arrow">›</span>
+        <span class="flow-step">Rail Dep</span><span class="flow-arrow">›</span>
+        <span class="flow-step">Rail Arr</span><span class="flow-arrow">›</span>
+        <span class="flow-step delivery">Delivery</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Show/hide conditional sections based on shipment type selection
+    // and sync the hidden inland_mode field.
+
+    const typeRadios = document.querySelectorAll('input[name="shipment_type"]');
+    const railRadio  = document.getElementById('type_rail');
+    const hiddenMode = document.getElementById('inland_mode_hidden');
+    const lclSection = document.getElementById('lcl-section');
+    const railSection = document.getElementById('rail-section');
+
+    function updateSections() {
+      const isLCL  = document.getElementById('type_lcl').checked;
+      const isRail = railRadio.checked;
+
+      lclSection.style.display  = isLCL  ? 'block' : 'none';
+      railSection.style.display = isRail ? 'block' : 'none';
+
+      // Sync hidden inland mode
+      if (isRail) {
+        hiddenMode.value = 'Rail';
+        // Rail uses FCL-type container; set shipment_type to FCL
+        document.getElementById('type_fcl').checked = true;
+      } else if (isLCL) {
+        hiddenMode.value = 'LTL';
+      } else {
+        hiddenMode.value = 'Truck';
+      }
+    }
+
+    typeRadios.forEach(r => r.addEventListener('change', updateSections));
+    railRadio.addEventListener('change', updateSections);
+    document.querySelectorAll('input[name="inland_mode_display"]')
+      .forEach(r => r.addEventListener('change', updateSections));
+
+    updateSections(); // Run on page load
+  </script>
+
+</body>
+</html>

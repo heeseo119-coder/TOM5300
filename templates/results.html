@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FreightClock – Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:     #0d0f0e;
+      --paper:   #f0ece3;
+      --steel:   #2a3540;
+      --rust:    #c84b2f;
+      --amber:   #e8a020;
+      --green:   #2a7a4b;
+      --mist:    #8a9ba8;
+      --white:   #fafaf8;
+      --mono:    'Share Tech Mono', monospace;
+      --body:    'Barlow', sans-serif;
+      --display: 'Barlow Condensed', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      min-height: 100vh;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,0,0,0.04) 39px, rgba(0,0,0,0.04) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,0,0,0.02) 39px, rgba(0,0,0,0.02) 40px);
+    }
+
+    .header {
+      background: var(--steel);
+      color: var(--white);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      border-bottom: 3px solid var(--rust);
+    }
+    .logo {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .logo span { color: var(--rust); }
+    .header-meta {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--mist);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    /* ── TOP RESULTS BANNER ── */
+    .results-banner {
+      background: var(--steel);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      color: var(--white);
+      padding: 2rem 2.5rem;
+      margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .result-stage-tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--mist);
+      margin-bottom: 0.4rem;
+    }
+    .result-stage-name {
+      font-family: var(--display);
+      font-size: 2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.1;
+      color: var(--amber);
+    }
+    .result-stage-detail {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 0.4rem;
+      font-weight: 300;
+    }
+
+    .delivery-box {
+      text-align: right;
+      border-left: 2px solid rgba(255,255,255,0.15);
+      padding-left: 2rem;
+      min-width: 180px;
+    }
+    .delivery-tag {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--mist);
+    }
+    .delivery-date {
+      font-family: var(--display);
+      font-size: 2.4rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--white);
+      margin: 0.2rem 0;
+    }
+    .delivery-remaining {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--amber);
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .progress-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-track {
+      height: 20px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: repeating-linear-gradient(
+        45deg,
+        var(--rust),
+        var(--rust) 10px,
+        #a83820 10px,
+        #a83820 20px
+      );
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ── TIMELINE ── */
+    .timeline-card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-title {
+      font-family: var(--display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--mist);
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .milestone {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 0.75rem;
+      align-items: start;
+      padding: 0.75rem 0;
+      border-bottom: 1px dashed #e0dbd0;
+      position: relative;
+    }
+    .milestone:last-child { border-bottom: none; }
+
+    .milestone-dot {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ccc;
+      background: var(--paper);
+      border-radius: 50%;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.55rem;
+      flex-shrink: 0;
+    }
+    .milestone-dot.done {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    .milestone-dot.upcoming {
+      border-color: var(--amber);
+      background: var(--white);
+    }
+    .milestone-dot.delivery-dot {
+      background: var(--rust);
+      border-color: var(--rust);
+      color: white;
+      width: 24px;
+      height: 24px;
+    }
+
+    .milestone-info {}
+    .milestone-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+    .milestone-status {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: #999;
+      margin-top: 1px;
+    }
+    .milestone-status.done { color: var(--green); }
+    .milestone-status.upcoming { color: var(--amber); }
+
+    .milestone-date {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #555;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .milestone-date.done { color: var(--green); font-weight: bold; }
+    .milestone-date.upcoming { color: var(--amber); }
+    .milestone-date.no-date { color: #bbb; font-style: italic; }
+
+    /* ── ASSUMPTIONS NOTE ── */
+    .assumptions-card {
+      background: var(--steel);
+      color: rgba(255,255,255,0.7);
+      border: 2px solid var(--ink);
+      padding: 1.2rem 1.8rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+    .assumptions-card strong {
+      color: var(--amber);
+      display: block;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── BACK BUTTON ── */
+    .btn-back {
+      display: inline-block;
+      background: transparent;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.65rem 2rem;
+      text-decoration: none;
+      transition: all 0.1s;
+      cursor: pointer;
+    }
+    .btn-back:hover {
+      background: var(--ink);
+      color: var(--white);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--rust);
+    }
+
+    /* ── SHIPMENT TAG ── */
+    .shipment-tag-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .tag-chip {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 10px;
+      border: 1px solid;
+    }
+    .tag-chip.type { border-color: var(--rust); color: var(--rust); }
+    .tag-chip.mode { border-color: var(--steel); color: var(--steel); }
+    .tag-chip.date { border-color: #aaa; color: #666; }
+
+    @media (max-width: 600px) {
+      .results-banner { grid-template-columns: 1fr; }
+      .delivery-box { text-align: left; border-left: none; border-top: 1px solid rgba(255,255,255,0.15); padding-left: 0; padding-top: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">Freight<span>Clock</span></div>
+    <div class="header-meta">
+      IMPORT TRANSIT ESTIMATOR<br>
+      OPERATIONS TOOL v1.0
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Shipment tags -->
+    <div class="shipment-tag-row">
+      <span class="tag-chip type">{{ shipment_type }}</span>
+      <span class="tag-chip mode">{{ inland_mode }} Delivery</span>
+      <span class="tag-chip date">As of {{ today.strftime('%b %d, %Y') }}</span>
+    </div>
+
+    <!-- ── MAIN RESULTS BANNER ── -->
+    <div class="results-banner">
+      <div>
+        <div class="result-stage-tag">Current Shipment Stage</div>
+        <div class="result-stage-name">{{ stage }}</div>
+        <div class="result-stage-detail">{{ stage_detail }}</div>
+      </div>
+      <div class="delivery-box">
+        <div class="delivery-tag">Est. Delivery</div>
+        {% if est_delivery %}
+          <div class="delivery-date">{{ est_delivery.strftime('%b %d') }}</div>
+          <div style="font-family:var(--mono);font-size:0.7rem;color:var(--mist);">{{ est_delivery.strftime('%Y') }}</div>
+          {% if remaining_days == 0 %}
+            <div class="delivery-remaining">Due today</div>
+          {% elif remaining_days == 1 %}
+            <div class="delivery-remaining">1 day remaining</div>
+          {% else %}
+            <div class="delivery-remaining">{{ remaining_days }} days remaining</div>
+          {% endif %}
+        {% else %}
+          <div class="delivery-date" style="font-size:1.4rem;color:var(--mist);">TBD</div>
+          <div class="delivery-remaining" style="color:var(--mist);">Provide more dates</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ── PROGRESS BAR ── -->
+    <div class="progress-card">
+      <div class="progress-label">
+        <span>Transit Progress</span>
+        <span>{{ progress }}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" data-width="{{ progress }}"></div>
+      </div>
+    </div>
+
+    <!-- ── TIMELINE ── -->
+    <div class="timeline-card">
+      <div class="card-title">Shipment Milestone Timeline</div>
+      <div class="timeline">
+        {% for m in timeline %}
+        <div class="milestone">
+          <div class="milestone-dot {% if m.completed %}done{% elif m.estimated %}upcoming{% endif %}">
+            {% if m.completed %}✓{% elif m.estimated %}○{% else %}–{% endif %}
+          </div>
+          <div class="milestone-info">
+            <div class="milestone-name">{{ m.label }}</div>
+            <div class="milestone-status {% if m.completed %}done{% elif m.estimated %}upcoming{% endif %}">
+              {% if m.completed %}Completed
+              {% elif m.estimated %}Estimated
+              {% else %}Pending
+              {% endif %}
+            </div>
+          </div>
+          <div class="milestone-date {% if m.completed %}done{% elif m.estimated %}upcoming{% elif not m.date %}no-date{% endif %}">
+            {% if m.date %}
+              {{ m.date.strftime('%b %d, %Y') }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ── ASSUMPTIONS NOTE ── -->
+    <div class="assumptions-card">
+      <strong>Operational Assumptions Applied</strong>
+      CFS Available = Discharge + 2 days &nbsp;|&nbsp;
+      LTL Pickup = CFS Available + 1 day &nbsp;|&nbsp;
+      Rail Departure = Discharge + 2 days &nbsp;|&nbsp;
+      Rail Transit = 4 days &nbsp;|&nbsp;
+      Final Delivery = Arrival + 1–2 days
+    </div>
+
+    <!-- ── BACK BUTTON ── -->
+    <a href="/" class="btn-back">← New Estimate</a>
+
+  </div>
+
+  <script>
+    // Animate the progress bar on page load
+    window.addEventListener('load', () => {
+      const fill = document.getElementById('progress-fill');
+      const target = fill.getAttribute('data-width');
+      setTimeout(() => { fill.style.width = target + '%'; }, 100);
+    });
+  </script>
+
+</body>
+</html>
